@@ -1,46 +1,83 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>Simple Button Page</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Instagram Giveaway Comment Picker</title>
   <style>
     body {
       font-family: Arial, sans-serif;
-      background: #f2f2f2;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      height: 100vh;
+      padding: 40px;
+      background: #fafafa;
+      text-align: center;
     }
-    .button-container {
-      display: flex;
-      gap: 20px;
+    h1 {
+      color: #405de6;
     }
-    .btn {
-      padding: 12px 24px;
+    textarea {
+      width: 80%;
+      height: 200px;
+      margin-top: 20px;
+    }
+    button {
+      padding: 10px 20px;
+      margin-top: 20px;
       font-size: 16px;
-      border: none;
-      border-radius: 8px;
-      background-color: #007bff;
+      background-color: #405de6;
       color: white;
+      border: none;
       cursor: pointer;
-      text-decoration: none;
-      transition: background-color 0.3s ease;
     }
-    .btn:hover {
-      background-color: #0056b3;
+    .winner {
+      margin-top: 30px;
+      font-size: 20px;
+      color: green;
     }
   </style>
 </head>
 <body>
+  <h1>Instagram Giveaway Comment Picker</h1>
+  <p>Paste Instagram comments (one per line in this format: <code>username: comment text</code>)</p>
+  <textarea id="commentsInput" placeholder="e.g. johndoe: @user1 @user2 @user3 I hope I win!"></textarea><br>
+  <button onclick="pickWinner()">Pick Winner</button>
+  <div class="winner" id="winnerDisplay"></div>
 
-  <h2> FOLLOW US </h2>
-  <div class="button-container">
-    <a href="https://www.instagram.com/cruzitozz/" class="btn" target="_blank">Cruzitozz</a>
-    <a href="https://example.com" class="btn" target="_blank">Second Link</a>
-  </div>
+  <script>
+    function extractMentions(text) {
+      return text.match(/@[\w\.]+/g) || [];
+    }
 
+    function pickWinner() {
+      const rawInput = document.getElementById('commentsInput').value.trim();
+      const lines = rawInput.split('\n');
+      const uniqueUsers = new Set();
+      const validEntries = [];
+
+      for (let line of lines) {
+        const parts = line.split(':');
+        if (parts.length < 2) continue;
+
+        const username = parts[0].trim();
+        const comment = parts.slice(1).join(':').trim();
+
+        const mentions = extractMentions(comment);
+
+        // Check: exactly 3 mentions & not already processed
+        if (mentions.length === 3 && !uniqueUsers.has(username)) {
+          uniqueUsers.add(username);
+          validEntries.push({ username, comment });
+        }
+      }
+
+      if (validEntries.length === 0) {
+        document.getElementById('winnerDisplay').innerHTML = "❌ No valid entries found.";
+        return;
+      }
+
+      const winner = validEntries[Math.floor(Math.random() * validEntries.length)];
+      document.getElementById('winnerDisplay').innerHTML =
+        `🎉 Winner: <strong>${winner.username}</strong><br>💬 Comment: "${winner.comment}"`;
+    }
+  </script>
 </body>
 </html>
